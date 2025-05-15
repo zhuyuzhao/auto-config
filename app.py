@@ -213,8 +213,8 @@ def create_task():
 
     # 启动后台任务
     TASKS[task_id] = task
-    thread = threading.Thread(target=task.run)
-    thread.start()
+#    thread = threading.Thread(target=task.run)
+#    thread.start()
 
     return jsonify({
         "task_id": task_id,
