@@ -159,6 +159,31 @@ class ProcessingTask:
             with open(configuration_file, 'w', encoding='utf-8') as f:
                 json.dump(self.results, f, indent=2, ensure_ascii=False)
 
+            # 调用外部服务，解决编译错误
+            service_url = 'http://172.16.99.67:59528/api/fix'
+            service_data = {
+                    "source_dir": str(self.source_path)
+            }
+
+            try:
+                # 发送POST请求（设置5秒超时）
+                service_response = requests.post(
+                    service_url,
+                    json=service_data,
+                    headers={"Content-Type": "application/json"},
+                    timeout=5
+                )
+                service_response.raise_for_status() # 检查HTTP错误
+            except requests.exceptions.RequestException as e:
+                raise RuntimeError(f"服务调用失败: {str(e)}") from e
+
+            # 解析服务响应
+            service_result = service_response.json()
+            if service_result.get("status") != "success":
+                raise RuntimeError(f"服务返回错误: {service_result.get('error', '未知错误')}")
+
+            self.results['service_output'] = service_result['result']
+
         except Exception as e:
             self.status = "failed"
             self.results['error'] = str(e)
