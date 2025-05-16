@@ -162,16 +162,16 @@ class ProcessingTask:
             # 调用外部服务，解决编译错误
             service_url = 'http://172.16.99.67:59528/api/fix'
             service_data = {
-                    "source_dir": str(self.source_path)
+                    "source_dir": str(self.source_path.resolve())
             }
 
             try:
-                # 发送POST请求（设置5秒超时）
+                # 发送POST请求（设置600秒超时）
                 service_response = requests.post(
                     service_url,
                     json=service_data,
                     headers={"Content-Type": "application/json"},
-                    timeout=5
+                    timeout=600
                 )
                 service_response.raise_for_status() # 检查HTTP错误
             except requests.exceptions.RequestException as e:
@@ -238,8 +238,7 @@ def create_task():
 
     # 启动后台任务
     TASKS[task_id] = task
-#    thread = threading.Thread(target=task.run)
-#    thread.start()
+    task.run()
 
     return jsonify({
         "task_id": task_id,
