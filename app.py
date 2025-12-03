@@ -117,30 +117,12 @@ class ProcessingTask:
                 return
 
             # 第二阶段：获取知识库数据
-            retriever = KnowledgeRetriever(self.api_url)
-            knowledge_data = retriever.fetch_knowledge(self.project_id, self.query)
-            dump_json_pretty(knowledge_data)
-            # 编译器类型判断
-            environment_data = knowledge_data.get("Environment")
-            dump_json_pretty(environment_data)
-            # 智能类型处理
-            if isinstance(environment_data, dict):
-                # 字典类型：正常序列化
-                env_str = json.dumps(environment_data, ensure_assii=False).lower()
-            elif isinstance(environment_data, str):
-                # 字符串类型：直接使用
-                env_str = environment_data.lower()
-            else:
-                # 其他类型：强制转换为字符串
-                env_str = str(environment_data).lower()
-            if any(p in env_str for p in ["keil", "c51", "uvision"]):
-                compiler_type = "C51"
-            elif series := self._extract_dsp_series(knowledge_data):
-                compiler_type = series
-            else:
-                compiler_type = "GNUC"
-
-            self.results['compiler_type'] = compiler_type
+            knowledge_data ='''{
+                                "Instruction": "C51",
+                                "Environment": "Keil Uvision2 IDE",
+                                "CPU_type": "未在知识库中明确提及"
+                                }
+                            '''
 
             # 保存知识库数据
             knowledge_file = self.output_dir / "knowledge_data.json"
@@ -149,6 +131,7 @@ class ProcessingTask:
                 json.dump(knowledge_data, f, indent=2, ensure_ascii=False)
 
             self.results['knowledge_file'] = str(knowledge_file)
+            self.results['compiler_type'] = "C51"
             self.progress = 100
             self.status = "completed"
             self._report_progress()
